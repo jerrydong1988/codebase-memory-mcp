@@ -1,6 +1,6 @@
 # Codebase Memory 简体中文社区分支
 
-本分支截至 2026-11-18 已同步 [DeusData/codebase-memory-mcp 主线提交 08a7a586](https://github.com/DeusData/codebase-memory-mcp/commit/08a7a586a41587c62079a4c3482d5a6068523480)，为 CBM Lens 提供简体中文界面，由社区独立维护。该提交晚于官方正式版 v0.12.1。翻译使用 AI 辅助，结合界面和代码语境校订，未经专业译者复核。
+本分支截至 2026-12-03 已同步 [DeusData/codebase-memory-mcp 主线提交 3b2f1f15](https://github.com/DeusData/codebase-memory-mcp/commit/3b2f1f15d2d75965f73461ea2f17121f75b62122)，为 CBM Lens 提供简体中文界面，由社区独立维护。该提交晚于官方正式版 v0.12.1。翻译使用 AI 辅助，结合界面和代码语境校订，未经专业译者复核。
 
 ## 当前范围
 
