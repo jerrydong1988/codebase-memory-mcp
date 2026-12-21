@@ -1201,4 +1201,4 @@ The next idea could be yours. We invite the OSS community to bring ideas, tricky
 
 ## License
 
-MIT
+Upstream Codebase Memory MCP retains its [MIT license](LICENSE). Original changes owned by jerrydong1988 in this community fork, including the Simplified Chinese localization, are licensed under [MIT + NO CLAUDE (MITNC-1.0)](LICENSE-MITNC).

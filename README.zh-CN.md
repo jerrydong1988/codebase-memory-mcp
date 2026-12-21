@@ -23,3 +23,7 @@ codebase-memory-mcp config set ui-lang zh
 - 反馈翻译问题时，请附上所在页面、当前文案和预期含义。截图中可以遮盖私人项目名和路径。
 
 上游的中文化讨论见 [#553](https://github.com/DeusData/codebase-memory-mcp/issues/553) 和 [#1668](https://github.com/DeusData/codebase-memory-mcp/issues/1668)。
+
+## 许可
+
+上游代码保留 [MIT 许可](LICENSE)。本分支中由 jerrydong1988 持有版权的原创改动（包括简体中文本地化）采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE-MITNC)。第三方内容保留原许可。
