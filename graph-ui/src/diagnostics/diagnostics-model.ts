@@ -3,15 +3,18 @@ import { featureCopy } from '../i18n/features/diagnostics';
 import type { CoverageReading } from '../app/coverage-source';
 import type { CoverageIndex, CoveragePathAnswer, CoverageRecord } from '../app/tree-model';
 
-export type DiagnosticCategory = 'partial' | 'excluded' | 'unsupported' | 'skipped' | 'unknown';
+export type DiagnosticCategory = 'partial' | 'unresolved' | 'excluded' | 'unsupported' | 'skipped' | 'unknown';
+export const DIAGNOSTIC_CATEGORIES: readonly DiagnosticCategory[] = ['partial', 'unresolved', 'excluded', 'unsupported', 'skipped', 'unknown'];
 export const DIAGNOSTIC_LABELS: Record<DiagnosticCategory, string> = {
-    partial: featureCopy.Partial_parse_61e99de, excluded: featureCopy.Excluded_by_index_rules_6815e7a, unsupported: featureCopy.Unsupported_language_5190b23,
+    partial: featureCopy.Partial_parse_61e99de, unresolved: featureCopy.unresolvedCalls,
+    excluded: featureCopy.Excluded_by_index_rules_6815e7a, unsupported: featureCopy.Unsupported_language_5190b23,
     skipped: featureCopy.Indexing_skipped_2e8889b, unknown: featureCopy.Unclassified_coverage_record_5b321de,
 };
 
 /** Display the existing coverage join; only a specific recorded reason identifies unsupported input. */
 export function diagnosticCategory(record: CoverageRecord): DiagnosticCategory {
     if (record.state === 'partial') return 'partial';
+    if (record.state === 'unresolved') return 'unresolved';
     if (record.state === 'ignored' || record.state === 'not-indexed') return 'excluded';
     // cbm.c emits this exact error; don't guess support from a file extension.
     if (record.state === 'skipped' && /^unsupported language(?:\s*\/|$)/.test(record.reason)) return 'unsupported';
@@ -21,6 +24,7 @@ export function diagnosticCategory(record: CoverageRecord): DiagnosticCategory {
 export function diagnosticAction(record: CoverageRecord): string {
     const category = diagnosticCategory(record);
     if (category === 'partial') return featureCopy.Read_the_reported_source_ranges_verify_missing_symbols_before_rel_20eb19a;
+    if (category === 'unresolved') return featureCopy.unresolvedAction;
     if (category === 'excluded') return featureCopy.Review_the_recorded_exclusion_rule_open_the_source_directly_or_ad_fefb9a5;
     if (category === 'unsupported') return featureCopy.Read_this_file_directly_check_parser_support_before_requesting_an_885c26f;
     if (category === 'skipped') return featureCopy.Inspect_the_recorded_reason_and_source_correct_the_cause_before_r_f301604;
@@ -28,7 +32,7 @@ export function diagnosticAction(record: CoverageRecord): string {
 }
 
 export function diagnosticRecords(index: CoverageIndex | null | undefined): CoverageRecord[] {
-    const priority: Record<DiagnosticCategory, number> = { partial: 0, skipped: 1, unsupported: 2, unknown: 3, excluded: 4 };
+    const priority: Record<DiagnosticCategory, number> = { partial: 0, skipped: 1, unsupported: 2, unknown: 3, unresolved: 4, excluded: 5 };
     return [...(index?.records.values() ?? [])].sort((a, b) => priority[diagnosticCategory(a)] - priority[diagnosticCategory(b)] || a.path.localeCompare(b.path));
 }
 

@@ -32,6 +32,7 @@ export const COVERAGE_SOURCE_NOTE =
 /** Das kurze Wort einer Stufe, so wie es in der Legende steht. */
 export const COVERAGE_LABELS: Record<CoverageState, string> = {
     indexed: featureCopy.indexed_243dd40,
+    unresolved: featureCopy.unresolvedCalls,
     partial: featureCopy.partially_parsed_66ca620,
     skipped: featureCopy.skipped_413a932,
     'not-indexed': featureCopy.not_indexed_bdf75e5,
@@ -46,6 +47,7 @@ export const COVERAGE_LABELS: Record<CoverageState, string> = {
  */
 export const COVERAGE_MARKS: Record<CoverageState, string> = {
     indexed: '',
+    unresolved: '?',
     partial: '!',
     skipped: 'x',
     'not-indexed': '-',
@@ -58,6 +60,7 @@ export const COVERAGE_FOLDER_MARK = '●';
 /** Was die Legende zu einer Stufe sagt. */
 export const COVERAGE_DESCRIPTIONS: Record<CoverageState, string> = {
     indexed: featureCopy.in_the_graph_no_recorded_issue_9361b61,
+    unresolved: featureCopy.unresolvedDescription,
     partial: featureCopy.indexed_but_constructs_in_the_listed_line_ranges_may_be_missing_14646c2,
     skipped: featureCopy.the_indexer_gave_up_on_it_with_its_own_reason_4ea478d,
     'not-indexed': featureCopy.excluded_by_design_gitignore_cbmignore_with_the_rule_as_the_reaso_8ec434a,
@@ -76,6 +79,9 @@ export function coverageTooltip(state: CoverageState, reason = ''): string {
     const trimmed = reason.trim();
     if (state === 'indexed') {
         return featureCopy.indexed_the_graph_carries_this_file_and_no_source_recorded_an_iss_f89cf90;
+    }
+    if (state === 'unresolved') {
+        return featureCopy.unresolvedTooltip;
     }
     if (state === 'partial') {
         return trimmed.length > 0

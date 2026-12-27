@@ -1,6 +1,6 @@
 # Codebase Memory 简体中文社区分支
 
-本分支截至 2026-12-03 已同步 [DeusData/codebase-memory-mcp 主线提交 3b2f1f15](https://github.com/DeusData/codebase-memory-mcp/commit/3b2f1f15d2d75965f73461ea2f17121f75b62122)，为 CBM Lens 提供简体中文界面，由社区独立维护。该提交晚于官方正式版 v0.12.1。翻译使用 AI 辅助，结合界面和代码语境校订，未经专业译者复核。
+本分支截至 2026-12-27 已同步 [DeusData/codebase-memory-mcp 主线提交 923fca48](https://github.com/DeusData/codebase-memory-mcp/commit/923fca481f5185e0dd309978616036f03b317eb1)，为 CBM Lens 提供简体中文界面，由社区独立维护。该提交晚于官方正式版 v0.13.0。翻译使用 AI 辅助，结合界面和代码语境校订，未经专业译者复核。
 
 ## 当前范围
 
@@ -15,6 +15,11 @@ codebase-memory-mcp config set ui-lang zh
 ```
 
 要恢复自动选择，请运行 `codebase-memory-mcp config set ui-lang auto`。开发与构建说明见 [前端 README](graph-ui/README.md)。上游安装脚本默认下载官方版本。
+
+## 本次同步
+
+- 文件树、索引覆盖摘要与诊断报告会单独列出“未解析调用”。文件已进入图谱，但部分调用在项目中找不到对应定义，核对时请查看源码。
+- 本次主线还改进了 TypeScript 跨文件再导出解析、源码阅读和大型项目的服务地图。旧版索引首次更新时会按新的语义索引版本重建，建议先备份现有图谱。
 
 ## 版本维护
 

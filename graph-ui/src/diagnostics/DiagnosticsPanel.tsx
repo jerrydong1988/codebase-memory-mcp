@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { loadCoverage, loadPathCoverage, type CoverageReading } from '../app/coverage-source';
 import type { CoverageIndex } from '../app/tree-model';
 import type { RpcIntelligenceClient } from '../provider/rpc-client';
-import { DIAGNOSTIC_LABELS, diagnosticAction, diagnosticCategory, diagnosticRecords, freshnessText, localDiagnosticReport, type LocalDiagnosis } from './diagnostics-model';
+import { DIAGNOSTIC_CATEGORIES, DIAGNOSTIC_LABELS, diagnosticAction, diagnosticCategory, diagnosticRecords, freshnessText, localDiagnosticReport, type LocalDiagnosis } from './diagnostics-model';
 import './diagnostics.css';
 
 export interface DiagnosticsPanelProps {
@@ -53,13 +53,13 @@ export default function DiagnosticsPanel({ project, client, coverage, coverageEr
     const copy = async () => {
         try {
             if (!navigator.clipboard?.writeText) throw new Error(featureCopy.Clipboard_unavailable_select_the_draft_and_copy_it_manually_e402fc7);
-            await navigator.clipboard.writeText(report); setStatus('Edited report copied locally. Nothing was sent.');
+            await navigator.clipboard.writeText(report); setStatus(featureCopy.reportCopied);
         } catch (reason) { setStatus(reason instanceof Error ? reason.message : String(reason)); }
     };
     const download = () => {
         const url = URL.createObjectURL(new Blob([report], { type: 'text/plain;charset=utf-8' }));
         const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'local-index-diagnosis.txt';
-        anchor.click(); URL.revokeObjectURL(url); setStatus('Edited report downloaded locally. Nothing was sent.');
+        anchor.click(); URL.revokeObjectURL(url); setStatus(featureCopy.reportDownloaded);
     };
     if (!active) return null;
     return <section className="diagnostics-panel" aria-label={featureCopy.Coverage_80e1354} data-testid="diagnostics-panel">
@@ -69,14 +69,14 @@ export default function DiagnosticsPanel({ project, client, coverage, coverageEr
         <div className="diagnostics-actions"><button type="button" disabled={busy || !project} onClick={() => { void run(); }}>{busy ? featureCopy.Reading_local_diagnosis_4ed9b4b : featureCopy.Run_local_diagnosis_b6400fb}</button><span>{featureCopy.Reads_existing_coverage_metadata_through_this_daemon_No_agent_upl_632440b}</span></div>
         {!index && <p>{featureCopy.Coverage_evidence_has_not_been_loaded_Run_a_local_diagnosis_to_in_a19e283}</p>}
         {index && <>
-            <div className="diagnostics-counts">{(['partial', 'excluded', 'unsupported', 'skipped', 'unknown'] as const).map((category) => <span key={category}>{DIAGNOSTIC_LABELS[category]}: <strong>{records.filter((record) => diagnosticCategory(record) === category).length}</strong></span>)}</div>
+            <div className="diagnostics-counts">{DIAGNOSTIC_CATEGORIES.map((category) => <span key={category}>{DIAGNOSTIC_LABELS[category]}: <strong>{records.filter((record) => diagnosticCategory(record) === category).length}</strong></span>)}</div>
             <p className="diagnostics-caveat">{featureCopy.Counts_describe_returned_path_records_including_directories_They__8d6fd59}</p>
             <p className="diagnostics-caveat">{featureCopy.Partial_parses_mark_source_ranges_the_index_parser_could_not_inte_107eb40}</p>
             {index.listingComplete && <p className="diagnostics-caveat">{featureCopy.All_recorded_coverage_entries_have_been_loaded_The_parser_limitat_71a1be5}</p>}
             {index.truncations.map((note) => <p key={note} className="diagnostics-caveat">{featureCopy.Incomplete_list_a858fde}{note}</p>)}
         </>}
         {indexDetails && <details className="diagnostics-inventory"><summary>{featureCopy.Index_inventory_and_legend_eb279ec}</summary>{indexDetails}</details>}
-        {diagnosis && <div className="diagnostics-reading"><p>{featureCopy.Checked_aca936b}{diagnosis.checkedAt}{featureCopy.Index_generation_7e91289}<code>{diagnosis.reading.answer.metadata.generation || 'unavailable'}</code>{featureCopy.Recording_db52f40}{diagnosis.reading.answer.metadata.recordingStatus || featureCopy.unavailable_1d5ee31}</p>
+        {diagnosis && <div className="diagnostics-reading"><p>{featureCopy.Checked_aca936b}{diagnosis.checkedAt}{featureCopy.Index_generation_7e91289}<code>{diagnosis.reading.answer.metadata.generation || featureCopy.unavailable_1d5ee31}</code>{featureCopy.Recording_db52f40}{diagnosis.reading.answer.metadata.recordingStatus || featureCopy.unavailable_1d5ee31}</p>
             {!diagnosis.reading.answer.metadata.generationMatches && <p className="diagnostics-error">{featureCopy.Coverage_generation_does_not_confirm_the_current_index_Treat_the__b84a314}</p>}
             {path && <p>{diagnosis.pathAnswer ? freshnessText(diagnosis.pathAnswer.freshness) : featureCopy.No_path_specific_evidence_returned_Freshness_is_unknown_f8a0c5f}</p>}
             {diagnosis.pathAnswer?.coverage.map((row, i) => <p key={`${row.path}:${i}`}><code>{row.path}</code> · {row.kind} · {row.detail || featureCopy.No_detail_recorded_28dd2bd}</p>)}

@@ -1,3 +1,5 @@
+import { featureCopy } from '../i18n/features/app';
+
 /**
  * Der Datei-Baum, wie ihn der Explorer zeigt: die VEREINIGUNG aus dem Graphen
  * und den Coverage-Listen des Servers.
@@ -61,7 +63,7 @@
  * aus dem `kind` einer Coverage-Zeile. Ein sechster Wert waere ein Status, den
  * niemand gemeldet hat.
  */
-export type CoverageState = 'indexed' | 'partial' | 'skipped' | 'not-indexed' | 'ignored';
+export type CoverageState = 'indexed' | 'unresolved' | 'partial' | 'skipped' | 'not-indexed' | 'ignored';
 
 /**
  * Die Stufen von "ganz da" nach "am unerklaertesten weg".
@@ -76,6 +78,8 @@ export type CoverageState = 'indexed' | 'partial' | 'skipped' | 'not-indexed' | 
  */
 export const COVERAGE_ORDER: readonly CoverageState[] = [
     'indexed',
+    // Voll im Graphen; nur Aufrufziele fanden keine Definition im Projekt.
+    'unresolved',
     'partial',
     'ignored',
     'not-indexed',
@@ -105,6 +109,9 @@ export function worstCoverage(left: CoverageState, right: CoverageState): Covera
 export function coverageStateForKind(kind: string): CoverageState {
     if (kind === 'parse_partial') {
         return 'partial';
+    }
+    if (kind === 'unresolved_calls') {
+        return 'unresolved';
     }
     if (kind.startsWith('not_indexed')) {
         return 'not-indexed';
@@ -593,9 +600,10 @@ function readCoverageRows(value: unknown): CoverageRow[] {
             kind: coverageString(entry['kind']),
             detail: coverageString(entry['detail']),
         };
-        // The current MCP encoder replaces parse_partial's stored detail with
-        // structured ranges. Preserve that source evidence in the shared join.
-        if (row.kind === 'parse_partial' && !row.detail) {
+        // The current MCP encoder replaces the stored detail of parse_partial
+        // and unresolved_calls rows with structured ranges. Preserve that
+        // source evidence in the shared join.
+        if ((row.kind === 'parse_partial' || row.kind === 'unresolved_calls') && !row.detail) {
             const ranges = coverageArray(entry['ranges']).flatMap((range) => {
                 if (!isRecord(range)) return [];
                 const start = range['start'];
@@ -604,7 +612,11 @@ function readCoverageRows(value: unknown): CoverageRow[] {
                     && Number.isSafeInteger(start) && Number.isSafeInteger(end)
                     && start > 0 && end >= start ? [`${start}-${end}`] : [];
             });
-            if (ranges.length > 0) row.detail = `Source lines: ${ranges.join(', ')}`;
+            if (ranges.length > 0) row.detail = featureCopy.sourceLines(ranges.join(', '));
+            const count = entry['unresolved_count'];
+            if (row.kind === 'unresolved_calls' && typeof count === 'number' && Number.isSafeInteger(count)) {
+                row.detail = featureCopy.unresolvedDetail(count, row.detail);
+            }
         }
         const match = coverageString(entry['match']);
         if (match.length > 0) {
@@ -830,19 +842,18 @@ export function buildCoverageIndex(input: {
 
         if (status.parsePartialTruncated && (!listingComplete || listedKind('parse_partial') < status.parsePartialCount)) {
             truncations.push(
-                `the server cut the parse_partial list: ${status.parsePartialCount} recorded, fewer listed`,
+                featureCopy.truncatedPartial(status.parsePartialCount),
             );
         }
         const listedSkipped = rootRows.filter((row) => coverageStateForKind(row.kind) === 'skipped').length;
         if (status.skippedTruncated && (!listingComplete || listedSkipped < status.skippedCount)) {
             truncations.push(
-                `the server cut the skipped list: ${status.skippedCount} recorded, fewer listed`,
+                featureCopy.truncatedSkipped(status.skippedCount),
             );
         }
         if (status.notIndexedTruncated && (!listingComplete || listedKind('not_indexed_dir') < status.notIndexedDirsCount || listedKind('not_indexed_file') < status.notIndexedFilesCount)) {
             truncations.push(
-                'the server cut the not_indexed list: '
-                + `${status.notIndexedDirsCount} folders and ${status.notIndexedFilesCount} files recorded, fewer listed`,
+                featureCopy.truncatedExcluded(status.notIndexedDirsCount, status.notIndexedFilesCount),
             );
         }
     }
@@ -863,8 +874,7 @@ export function buildCoverageIndex(input: {
     for (const [scope, reading] of scopeReadings) {
         if (!complete(reading)) {
             truncations.push(
-                `the coverage reading under "${scope}" is incomplete or inconsistent: `
-                + `${reading.total} recorded, ${reading.rows.size} distinct rows loaded`,
+                featureCopy.incompleteCoverage(scope, reading.total, reading.rows.size),
             );
         }
     }

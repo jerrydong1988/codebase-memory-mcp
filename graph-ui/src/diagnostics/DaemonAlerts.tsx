@@ -51,18 +51,19 @@ export default function DaemonAlerts({ reading, onDiagnose, coverage, coverageKn
     const visible = expanded ? records : newErrors.slice(0, 1);
     const acknowledge = () => { setSeen({ generation, id: cursor }); setExpanded(false); };
     const coverageSummary = useMemo(() => {
-        if (coverageError) return 'Index coverage unavailable; the map may be incomplete.';
-        if (!coverage || coverageKnown === false) return 'Index coverage unknown.';
+        if (coverageError) return featureCopy.coverageUnavailable;
+        if (!coverage || coverageKnown === false) return featureCopy.coverageUnknown;
         const rows = diagnosticRecords(coverage);
-        if (!rows.length) return 'No coverage gaps recorded; complete indexing is not guaranteed.';
+        if (!rows.length) return featureCopy.coverageNoGaps;
         const partial = rows.filter((row) => row.state === 'partial').length;
         const excluded = rows.filter((row) => diagnosticCategory(row) === 'excluded').length;
         const skipped = rows.filter((row) => row.state === 'skipped').length;
-        return `Index coverage: ${partial} partially parsed paths · ${skipped} skipped · ${excluded} intentionally excluded${coverage.truncations.length ? ' · detail listing incomplete' : ''}.`;
+        const unresolved = rows.filter((row) => diagnosticCategory(row) === 'unresolved').length;
+        return featureCopy.coverageSummary(partial, skipped, excluded, unresolved, coverage.truncations.length > 0);
     }, [coverage, coverageKnown, coverageError]);
     return <section className={`daemon-alerts${newErrors.length || reading.error ? ' daemon-alerts-has-errors' : ''}${expanded ? ' daemon-alerts-expanded' : ' daemon-alerts-collapsed'}`} aria-label={featureCopy.Daemon_errors_and_warnings_1075da2} data-testid="daemon-alerts">
         <div className="daemon-alerts-heading">
-            <strong>{scope === 'daemon' ? featureCopy.Daemon_history_all_projects_6a17aaa : newErrors.length ? featureCopy.message_0_new_recorded_errors_1_2a3a7c5(newErrors.length, project ?? 'this project') : featureCopy.Project_events_0_5ad1fe9(project ? ` · ${project}` : '')}</strong>
+            <strong>{scope === 'daemon' ? featureCopy.Daemon_history_all_projects_6a17aaa : newErrors.length ? featureCopy.message_0_new_recorded_errors_1_2a3a7c5(newErrors.length, project ?? featureCopy.thisProject) : featureCopy.Project_events_0_5ad1fe9(project ? ` · ${project}` : '')}</strong>
             <span>{reading.error ? featureCopy.Connection_interrupted_last_reading_131ce57 : reading.loading && !reading.data ? featureCopy.Reading_events_6ef1bc5 : reading.updatedAt ? featureCopy.Last_checked_0_67a9acf(new Date(reading.updatedAt).toLocaleTimeString()) : featureCopy.No_event_reading_yet_ed606f4}</span>
             <button type="button" onClick={() => setExpanded(!expanded)}>{expanded ? featureCopy.Close_history_7bf06ef : featureCopy.History_0_retained_04b65b0(reading.data?.total ?? records.length)}</button>
             {newErrors.length > 0 && <button type="button" onClick={acknowledge}>{featureCopy.Acknowledge_new_events_4f07a06}</button>}
@@ -71,7 +72,7 @@ export default function DaemonAlerts({ reading, onDiagnose, coverage, coverageKn
             {onDiagnose && <button type="button" onClick={onDiagnose}>{featureCopy.Inspect_index_coverage_333e636}</button>}
         </div>
         {(coverageKnown !== undefined || coverage !== undefined || coverageError) && <p className="daemon-coverage-summary" title={coverageSummary}>{coverageSummary}</p>}
-        {reading.error && <p role="alert" className="diagnostics-error">{featureCopy.Event_updates_failed_1e8eb1f}{reading.error}. A missing update does not mean the daemon recovered.</p>}
+        {reading.error && <p role="alert" className="diagnostics-error">{featureCopy.Event_updates_failed_1e8eb1f}{reading.error}{featureCopy.missingUpdate}</p>}
         {reading.data?.persistent !== true && reading.data && <p className="diagnostics-caveat">{featureCopy.Persistent_event_history_unavailable_This_log_tail_may_not_surviv_3ce7ff9}</p>}
         {expanded && <p className="diagnostics-caveat">{featureCopy.Recorded_history_not_a_count_of_active_failures_aa0e6e0}{scope === 'project' ? featureCopy.Only_events_attributed_to_this_project_older_unattributed_records_5a555b7 : featureCopy.Includes_other_projects_and_older_events_without_project_attribut_64fc448}{featureCopy.Acknowledging_events_does_not_resolve_their_causes_or_delete_them_38d9781}</p>}
         {visible.length > 0 && <ol className="daemon-alert-list">{visible.map((record) => {
@@ -82,6 +83,6 @@ export default function DaemonAlerts({ reading, onDiagnose, coverage, coverageKn
             <details><summary>{featureCopy.Full_recorded_event_53a6e6c}</summary><pre>{record.message}</pre></details>
         </li>})}</ol>}
         {expanded && records.length === 0 && reading.data && <p>{featureCopy.No_attributed_warning_error_events_in_this_retained_reading_Unrec_048edfc}</p>}
-        {reading.data && expanded && <p className="diagnostics-caveat">{records.length}{featureCopy.of_607f2de}{reading.data.total}{featureCopy.matching_retained_events_shown_451196a}{errors}{featureCopy.errors_in_this_page_1a7a8e9}{reading.data.retentionLimit !== undefined ? featureCopy.shared_history_limit_0_af98ecf(reading.data.retentionLimit) : ''}. Older events may have expired. Project and file details appear only when recorded.</p>}
+        {reading.data && expanded && <p className="diagnostics-caveat">{records.length}{featureCopy.of_607f2de}{reading.data.total}{featureCopy.matching_retained_events_shown_451196a}{errors}{featureCopy.errors_in_this_page_1a7a8e9}{reading.data.retentionLimit !== undefined ? featureCopy.shared_history_limit_0_af98ecf(reading.data.retentionLimit) : ''}{featureCopy.retentionNote}</p>}
     </section>;
 }
